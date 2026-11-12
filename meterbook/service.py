@@ -7,6 +7,7 @@ from meterbook.settlement import pricing, invoices, payments, credits, campaigns
 from meterbook.audit import checks, explanations, anomalies
 from meterbook.ports import files, bundles, receipts, transfer, mapping
 from meterbook.audit import closing, verification
+from meterbook.audit import retention as retention_module
 from meterbook.settlement import reviews
 
 
@@ -24,6 +25,7 @@ class Meterbook:
         self.imports = mapping.Imports(self.store)
         self.statements = closing.Statements(self.store)
         self.reviews = reviews.Reviews(self.store)
+        self.retention = retention_module.Retention(self.store)
         self.routes = {}
         modules = {
             'contract': registry, 'rate': rates, 'event': receiver,
@@ -45,6 +47,7 @@ class Meterbook:
             'cost': self.costcenters, 'budget': self.budgets,
             'receipt': self.receipts, 'transfer': self.transfers,
             'import': self.imports, 'statement': self.statements, 'review': self.reviews,
+            'retention': self.retention,
         }.items():
             for name, method in inspect.getmembers(service, inspect.ismethod):
                 if not name.startswith('_'):

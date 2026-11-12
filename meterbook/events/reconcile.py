@@ -30,7 +30,7 @@ def pair(store, contract_id, usage_id):
 
 
 @exact
-def classify(store, contract_id, usage_id, period):
+def _current(store, contract_id, usage_id, period=None):
     contract = registry.get(store, contract_id)
     evidence = pair(store, contract_id, usage_id)
     provider = evidence['provider']
@@ -71,7 +71,7 @@ def classify(store, contract_id, usage_id, period):
                 chosen = decision['usage']
                 status = 'resolved'
             reasons = []
-    if chosen is not None and chosen['at'][:7] != period:
+    if chosen is not None and period is not None and chosen['at'][:7] != period:
         status = 'outside_period'
         chosen = None
     if chosen is not None:
@@ -81,6 +81,11 @@ def classify(store, contract_id, usage_id, period):
             reasons = ['current_contract_' + reason for reason in allowed['failures']]
             chosen = None
     return {'usage_id': usage_id, 'status': status, 'chosen': chosen, 'reasons': reasons, 'base_hash': base_hash, 'evidence': evidence, 'resolution': resolution_info}
+
+
+@exact
+def classify(store, contract_id, usage_id, period):
+    return _current(store, contract_id, usage_id, period)
 
 
 def run(store, run_id, contract_id, period):
